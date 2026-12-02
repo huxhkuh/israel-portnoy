@@ -3,7 +3,7 @@
 @font-face { font-family: Assistant; src: url("assets/fonts/body.woff2") format("woff2"); font-weight: 400; font-display: swap }
 @font-face { font-family: Assistant; src: url("assets/fonts/logo.woff2") format("woff2"); font-weight: 600; font-display: swap }
 @font-face { font-family: Assistant; src: url("assets/fonts/bodybold.woff2") format("woff2"); font-weight: 700; font-display: swap }
-@font-face { font-family:"Basurot Flex One"; src:url("assets/fonts/basurot-headline-bold.woff2?v=3") format("woff2"); font-weight:700; font-display:swap; ascent-override:88%; descent-override:12%; line-gap-override:0% }
+@font-face { font-family:"Basurot Flex One"; src:url("assets/fonts/basurot-headline-bold.woff2?v=4") format("woff2"); font-weight:700; font-display:swap; ascent-override:88%; descent-override:12%; line-gap-override:0% }
 :root {
   --paper:#fffdf6; --green:#063f2e; --gold:#c8a45f; --cream:#f8e9be; --ink:#183c2e; --muted:#405448; --accent:#755923; --line:#d9ddce; --tint:#eeefe6;
   --display:Karantina,Arial,sans-serif; --heading:Rubik,Arial,sans-serif; --sans:Assistant,Arial,sans-serif;
