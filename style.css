@@ -3,7 +3,7 @@
 @font-face { font-family: Assistant; src: url("assets/fonts/body.woff2") format("woff2"); font-weight: 400; font-display: swap }
 @font-face { font-family: Assistant; src: url("assets/fonts/logo.woff2") format("woff2"); font-weight: 600; font-display: swap }
 @font-face { font-family: Assistant; src: url("assets/fonts/bodybold.woff2") format("woff2"); font-weight: 700; font-display: swap }
-@font-face { font-family:"Basurot Flex One"; src:url("assets/fonts/basurot-headline-bold.woff2?v=4") format("woff2"); font-weight:700; font-display:swap; ascent-override:88%; descent-override:12%; line-gap-override:0% }
+@font-face { font-family:"Basurot Flex One"; src:url("assets/fonts/basurot-headline-bold.woff2?v=5") format("woff2"); font-weight:700; font-display:swap; ascent-override:88%; descent-override:12%; line-gap-override:0% }
 :root {
   --paper:#fffdf6; --green:#063f2e; --gold:#c8a45f; --cream:#f8e9be; --ink:#183c2e; --muted:#405448; --accent:#755923; --line:#d9ddce; --tint:#eeefe6;
   --display:Karantina,Arial,sans-serif; --heading:Rubik,Arial,sans-serif; --sans:Assistant,Arial,sans-serif;
@@ -69,7 +69,7 @@ em {font-style:normal}
 .hero {position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,46%) 1fr;align-items:center;min-height:clamp(480px,44vw,695px);padding:50px var(--edge);background:#eeede8}
 .hero-copy {position:relative;z-index:1}
 .hero-portrait {position:absolute;z-index:-2;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center top}
-.hero h1 {font:700 clamp(67px,9.35vw,153px)/1.01 "Basurot Flex One",var(--display);letter-spacing:-.015em;margin:0 0 21px;color:var(--green)}
+.hero h1 {font:700 clamp(62px,8.7vw,142px)/1.01 "Basurot Flex One",var(--display);letter-spacing:-.015em;margin:0 0 21px;color:var(--green)}
 .hero h1 em {display:inline-block;font-size:.91em;color:#886b2f}
 .intro {color:var(--ink);font-size:clamp(18px,1.45vw,24px);line-height:1.48;max-width:44ch;text-wrap:pretty}
 .intro p+p {margin-block-start:.35em}
@@ -231,7 +231,7 @@ footer a:hover,.contact-links a:hover {color:var(--gold)}
   }
   .hero-copy {display:contents}
   .hero-portrait {position:absolute;inset:0 0 auto;height:var(--portrait-height);object-fit:cover;object-position:12% top}
-  .hero h1 {grid-row:1;align-self:center;position:relative;max-width:53%;margin:0;margin-inline-start:var(--edge);font-size:clamp(35px,11.8vw,84px);line-height:1.01}
+  .hero h1 {grid-row:1;align-self:center;position:relative;max-width:53%;margin:0;margin-inline-start:var(--edge);font-size:clamp(32px,11vw,78px);line-height:1.01}
   .intro {grid-row:2;margin:18px var(--edge) 0;font-size:18px;max-width:44ch}
   .actions {grid-row:3;margin:16px var(--edge) 0;gap:22px}
   .service {
