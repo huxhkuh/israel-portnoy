@@ -40,3 +40,41 @@
 }
 @keyframes invite-enter {from {opacity:.2;transform:translateY(12px)} to {opacity:1;transform:none}}
 @keyframes invite-backdrop {from {opacity:0} to {opacity:1}}
+
+#updates-dialog.mail-invite {
+  --unfilled-ink:#535d50;width:min(670px,calc(100% - 24px));padding:0;
+  background:#fffdf6;color:#063f2e;border-color:#d5ceba;border-block-start-color:#c8a45f;
+}
+.mail-invite .updates-close {z-index:1}
+.mail-invite-layout {display:grid;grid-template-columns:minmax(175px,.75fr) minmax(0,1.25fr);align-items:stretch}
+.mail-copy {align-self:center;padding:40px 26px}
+.mail-copy h2 {padding:0}
+.mail-copy .updates-invite,.mail-invite .signup-privacy {color:#405448}
+.mail-copy .updates-join {background:#063f2e;color:#fffdf6;border-color:#063f2e}
+.mail-copy .updates-join:hover {background:#19543f}
+.mail-art {display:grid;place-items:center;min-height:230px;overflow:hidden;background:radial-gradient(ellipse at 68% 17%,#fcf2d8,#e9d8ae)}
+.mail-envelope {position:relative;width:74%;max-width:185px;aspect-ratio:1.55;margin-top:22%;background:#073d30;border-radius:4px;box-shadow:-3px 10px 16px #4e463333;transform:rotate(-7deg)}
+.mail-postcard {position:absolute;bottom:24%;left:7%;width:88%;height:auto;border:5px solid #fffdf6;border-bottom-width:10px;border-radius:4px;transform:rotate(13deg);box-shadow:0 2px 6px #1535252a}
+.mail-envelope::after {content:"";position:absolute;inset:0;border-radius:4px;background:conic-gradient(from 59deg at 50% 64%,#1b5c46 0 70deg,#22684f 71deg 167deg,#2c7359 168deg 240deg,transparent 241deg)}
+.mail-invite .subscription-form {padding:0 26px 26px}
+.mail-invite iframe.lead-frame-ready {box-sizing:content-box;width:calc(100% - 24px);border:12px solid #063f2e}
+.mail-invite .signup-privacy a {color:#165741}
+.mail-invite:has(.updates-join[aria-expanded="true"]) .updates-invite {display:none}
+.mail-invite:has(.updates-join[aria-expanded="true"]) .mail-invite-layout {grid-template-columns:84px minmax(0,1fr);margin:20px 22px 16px;gap:14px}
+.mail-invite:has(.updates-join[aria-expanded="true"]) .mail-art {min-height:82px;border-radius:4px}
+.mail-invite:has(.updates-join[aria-expanded="true"]) .mail-envelope {width:64px;margin-top:16px}
+.mail-invite:has(.updates-join[aria-expanded="true"]) .mail-copy {padding:8px 0 0 12px}
+.mail-invite:has(.updates-join[aria-expanded="true"]) h2 {font-size:clamp(21px,4.2vw,32px)}
+@media (max-width:520px) {
+  .mail-invite-layout {grid-template-columns:1fr}
+  .mail-art {min-height:148px}
+  .mail-envelope {width:128px;margin-top:34px}
+  .mail-copy {padding:20px 22px 24px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mail-invite[open] .mail-postcard {animation:lift-letter 620ms cubic-bezier(.2,.75,.25,1) both}
+}
+@keyframes lift-letter {
+  from {transform:translateY(23%) rotate(5deg)}
+  to {transform:rotate(13deg)}
+}

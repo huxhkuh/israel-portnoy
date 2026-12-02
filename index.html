@@ -9,11 +9,11 @@
   <link rel="icon" href="assets/brand.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/basurot-headline-bold.woff2?v=3" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=intro-reveal">
-  <link rel="stylesheet" href="newsletter.css?v=card-corners">
+  <link rel="stylesheet" href="newsletter.css?v=mail-invite">
   <link rel="stylesheet" href="text-reveal.css?v=scroll-ink">
   <script src="site.js?v=floating-nav" defer></script>
   <script src="leads-config.js" defer></script>
-  <script src="leads.js?v=3" defer></script>
+  <script src="leads.js?v=mail-invite" defer></script>
   <script src="text-reveal.js?v=card-sequence" defer></script>
 </head>
 <body id="top">
@@ -97,7 +97,7 @@
         <p>לאורך השנים ניהלתי מאות דירות. כשאני בוחן איתכם נכס, הניסיון הזה עוזר לי להעריך כמה תוכלו לקבל עליו בשכירות ומה תצטרכו להשקיע בו עד שייכנס שוכר. אם לדעתי העסקה לא מתאימה לכם, אגיד לכם את זה בגלוי.</p>
         <span class="signature">ישראל פורטנוי</span>
       </div>
-      <img class="personal-portrait" src="assets/israel-at-entrance.webp" alt="ישראל פורטנוי מחזיק את דלת הכניסה לבניין פתוחה ומביט בחזרה אל המצלמה" width="1122" height="1402" loading="lazy">
+      <img class="personal-portrait" src="assets/israel-smiling.webp" alt="ישראל פורטנוי מחייך למצלמה" width="900" height="1353" loading="lazy">
     </section>
     <section class="booklet" id="booklet" aria-labelledby="book-title"><div class="wrap book-row">
       <div class="book-art"><img class="book-page" src="assets/inside.webp" alt="" width="280" height="396" loading="lazy"><img class="book-cover" src="assets/booklet.webp" alt="עטיפת החוברת להשקיע בנכס בלי לשקוע" loading="lazy" width="280" height="396"></div>
@@ -146,6 +146,20 @@
       </div>
     </div>
     <a class="updates-continue" hidden>להמשיך לקישור שבחרתי</a>
+  </dialog>
+  <dialog id="updates-dialog" class="site-invite mail-invite" aria-labelledby="updates-title">
+    <form method="dialog"><button class="updates-close" type="submit" aria-label="סגירה" autofocus>×</button></form>
+    <div class="mail-invite-layout">
+      <div class="mail-art" aria-hidden="true">
+        <div class="mail-envelope"><img class="mail-postcard" src="assets/carmel-style-house.webp" width="1536" height="1024" alt="" loading="lazy"></div>
+      </div>
+      <div class="mail-copy">
+        <h2 id="updates-title">לשלוח לכם את המכתב הבא?</h2>
+        <p class="updates-invite">כמה שכר דירה אפשר לבקש, ומה כדאי לתקן לפני שמראים את הדירה? על דברים כאלה אני כותב ב״מכתבים מהשטח״. מדי פעם אשלח לכם מכתב כזה למייל.</p>
+        <button class="updates-join" type="button" aria-expanded="false" aria-controls="home-popup-signup">כן, אשמח לקבל מכתבים</button>
+      </div>
+    </div>
+    <div id="home-popup-signup" class="subscription-form" data-updates-form hidden></div>
   </dialog>
 </body>
 </html>

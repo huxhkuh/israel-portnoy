@@ -12,17 +12,17 @@
   const endpoint = formEndpoint();
   const booklet = document.querySelector('#booklet-dialog');
   const newsletter = document.querySelector('#updates-dialog');
-  const dialog = booklet || newsletter;
   const notice = document.createElement('p');
   notice.className = 'updates-notice';
   notice.setAttribute('role', 'status');
   notice.tabIndex = -1;
   notice.hidden = true;
   document.body.append(notice);
-  const shownKey = booklet ? 'israel-portnoy:booklet-offered:v1' : 'israel-portnoy:reader-invite:v1';
+  const bookletKey = 'israel-portnoy:booklet-offered:v1';
+  const newsletterKey = 'israel-portnoy:reader-invite:v1';
   const subscribedKey = 'israel-updates:subscribed:v1';
   const successMessage = 'נרשמתם לעדכונים מישראל. שמחים שתישארו בקשר.';
-  let shown = readSession(shownKey);
+  const offered = new Set([bookletKey, newsletterKey].filter(readSession));
   let subscribed = readSession(subscribedKey);
 
   function readSession(key) {
@@ -33,7 +33,7 @@
     try { window.sessionStorage?.setItem(key, '1'); }
     catch { /* In-memory flags still suppress repetition when storage is blocked. */ }
   }
-  function rememberShown() { shown = true; writeSession(shownKey); }
+  function rememberShown(key) { offered.add(key); writeSession(key); }
   function googleScriptOrigin(origin) {
     try {
       const value = new URL(origin);
@@ -166,36 +166,35 @@
     const active = document.activeElement;
     return Boolean(active && (active.isContentEditable || active.tagName === 'IFRAME' || active.closest?.('input, textarea, select, [contenteditable="true"]')));
   }
-  function openBanner(destination) {
-    if (!dialog?.showModal || shown || dialog.open || document.hidden) return;
-    if (newsletter && (subscribed || !endpoint)) return;
+  function openBanner(dialog, destination) {
+    const key = dialog === booklet ? bookletKey : newsletterKey;
+    if (!dialog?.showModal || offered.has(key) || document.hidden || document.querySelector('dialog[open]')) return;
+    if (dialog === newsletter && (subscribed || !endpoint)) return;
     if (booklet && editing()) return;
-    const openDialog = document.querySelector('dialog[open]');
-    if (openDialog && openDialog !== dialog) return;
-    if (booklet) {
+    if (dialog === booklet) {
       const onward = booklet.querySelector('.updates-continue');
       onward.hidden = !destination;
       if (destination) onward.href = destination;
     }
     try { dialog.showModal(); }
     catch { return; }
-    rememberShown();
+    rememberShown(key);
   }
-  function closeBanner() { if (dialog?.open) dialog.close(); }
+  function offerOnExit() { openBanner(offered.has(bookletKey) ? newsletter : booklet); }
   function exitIntent(event) {
     if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches || event.relatedTarget || !Number.isFinite(event.clientY) || event.clientY > 0 || event.buttons) return;
-    openBanner();
+    offerOnExit();
   }
 
-  if (dialog) {
+  for (const dialog of [booklet, newsletter].filter(Boolean)) {
     dialog.addEventListener('click', event => {
       if (event.target !== dialog) return;
       const bounds = dialog.getBoundingClientRect();
-      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeBanner();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
     });
   }
   if (newsletter) {
-    document.addEventListener('booklet-reading-end', () => openBanner());
+    document.addEventListener('booklet-reading-end', () => openBanner(newsletter));
     const join = newsletter.querySelector('.updates-join');
     join.addEventListener('click', () => {
       popupContexts.forEach(context => context.initialize());
@@ -212,21 +211,21 @@
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const link = event.target.closest?.('a[href]');
       if (link?.closest('#booklet, #booklet-dialog') && (link.hasAttribute('download') || link.getAttribute('href') === 'read.html')) {
-        rememberShown();
-        if (link.hasAttribute('download')) closeBanner();
+        rememberShown(bookletKey);
+        if (link.hasAttribute('download') && booklet.open) booklet.close();
         return;
       }
       if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
       if (link.origin === location.origin || !['http:', 'https:'].includes(link.protocol)) return;
-      if (shown || dialog.open) return;
-      openBanner(link.href);
-      if (dialog.open) event.preventDefault();
+      if (offered.has(bookletKey) || booklet.open) return;
+      openBanner(booklet, link.href);
+      if (booklet.open) event.preventDefault();
     });
     // On touch screens, a deliberate swipe back to the beginning after reading.
     let touchScroll = null;
     document.addEventListener('touchstart', event => {
       touchScroll = null;
-      if (shown || event.touches.length !== 1) return;
+      if ((offered.has(bookletKey) && offered.has(newsletterKey)) || event.touches.length !== 1) return;
       const container = document.scrollingElement;
       if (container && container.scrollTop > window.innerHeight) touchScroll = container;
     }, { passive: true });
@@ -234,7 +233,7 @@
       if (!touchScroll || (event.target !== document && event.target !== touchScroll)) return;
       if (touchScroll.scrollTop <= 2) {
         touchScroll = null;
-        openBanner();
+        offerOnExit();
       }
     }, { capture: true, passive: true });
     document.addEventListener('touchcancel', () => { touchScroll = null; }, { passive: true });
@@ -243,9 +242,9 @@
   else inlineContexts.forEach(context => context.initialize());
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
-    shown = shown || readSession(shownKey);
+    for (const key of [bookletKey, newsletterKey]) if (readSession(key)) offered.add(key);
     subscribed = subscribed || readSession(subscribedKey);
     if (subscribed) displaySubscription();
-    if (shown) closeBanner();
+    for (const dialog of [booklet, newsletter]) if (dialog?.open) dialog.close();
   });
 })();
