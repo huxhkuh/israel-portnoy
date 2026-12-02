@@ -20,7 +20,9 @@ a {text-decoration:none;color:inherit}
 button {font:inherit;cursor:pointer;color:inherit}
 button,.button {border-radius:var(--corner-radius)}
 a,button,summary {-webkit-tap-highlight-color:transparent}
-:focus-visible {outline:3px solid var(--gold);outline-offset:4px}
+:focus-visible {outline:3px solid var(--focus-color,var(--green));outline-offset:4px}
+:is(.header,.newsletter-copy,.contact,footer,.skip) {--focus-color:var(--cream)}
+.nav-recall {--focus-color:var(--green)}
 [hidden] {display:none!important}
 .wrap {width:min(90%,1400px);margin-inline:auto}
 .skip {position:fixed;top:-100px;right:12px;z-index:10;background:var(--green);color:white;padding:10px 20px}
@@ -106,6 +108,35 @@ em {font-style:normal}
 .service-art {grid-area:art;align-self:center;min-width:0;overflow:hidden;background:#f7e7d6}
 .service-art img {display:block;width:100%;height:auto;aspect-ratio:1}
 
+@media (prefers-reduced-motion:no-preference) {
+  .service {--service-entry-scale:.60;transform-origin:center top}
+  @supports ((animation-timeline:view()) and (animation-range:entry 20% entry 90%)) {
+    .service {
+      animation:service-approach 1ms cubic-bezier(.4,0,.6,1) both,
+                service-departure 1ms cubic-bezier(.4,0,.6,1) forwards;
+      animation-timeline:view(block 0),view(block 0);
+      animation-range:entry 20% entry 90%,exit 32% exit 100%;
+    }
+  }
+  @supports not ((animation-timeline:view()) and (animation-range:entry 20% entry 90%)) {
+    .service {
+      transform:scale(var(--service-scroll-scale,1));
+      transform-origin:center var(--service-scroll-origin,top);
+    }
+  }
+  @media (max-width:760px) {
+    .service {--service-entry-scale:.73}
+  }
+}
+@keyframes service-approach {
+  from {transform:scale(var(--service-entry-scale))}
+  to {transform:scale(1)}
+}
+@keyframes service-departure {
+  from {transform:scale(1);transform-origin:center bottom}
+  to {transform:scale(var(--service-entry-scale));transform-origin:center bottom}
+}
+
 /* In the office */
 .approach {width:100%;display:grid;grid-template-columns:minmax(220px,.78fr) minmax(0,1.22fr);align-items:center;gap:20px 7%;padding:clamp(48px,5.2vw,86px) var(--edge);background:#ebeee3}
 @media (min-width:761px) {
@@ -147,7 +178,7 @@ em {font-style:normal}
 .newsletter {display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);align-items:stretch;margin-block:clamp(36px,4.5vw,72px);background:#eef1e7;border:1px solid var(--line);overflow:clip}
 .newsletter-copy {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;padding:clamp(22px,3vw,48px);background:var(--green);color:var(--paper)}
 .newsletter-copy .newsletter-intro {color:#e1e8da}
-.newsletter-copy noscript a {text-decoration:underline}
+#newsletter-fallback a {text-decoration:underline;text-underline-offset:3px}
 .newsletter-copy h2 {font-size:clamp(40px,4.15vw,70px)}
 .newsletter-house {display:block;width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:3/2;object-fit:cover;object-position:center}
 

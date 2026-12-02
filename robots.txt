@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /israel-portnoy/
+
+Sitemap: https://huxhkuh.github.io/israel-portnoy/sitemap.xml

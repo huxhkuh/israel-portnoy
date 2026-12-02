@@ -79,14 +79,40 @@ document.addEventListener("keydown", (event) => {
 if (menu) window.matchMedia("(max-width: 760px)").addEventListener("change", () => toggleMenu(false));
 
 const links = [...document.querySelectorAll(".navigation a")];
-const sections = [...document.querySelectorAll("main > section")];
+const sections = [...document.querySelectorAll("main > section")].reverse();
+const serviceCards = CSS.supports("animation-timeline:view()") && CSS.supports("animation-range:entry 20% entry 90%")
+  ? [] : [...document.querySelectorAll(".service")];
+const serviceMotion = matchMedia("(prefers-reduced-motion:no-preference)");
+const compactServices = matchMedia("(max-width:760px)");
 let framePending = false;
 let lastY = Math.max(0, window.scrollY);
+let currentHash;
 
 function updateNavigation() {
   const y = Math.max(0, window.scrollY);
+  const viewportHeight = window.innerHeight;
+  const headerHeight = header.offsetHeight;
+  const threshold = Math.max(headerHeight + 16, Math.min(viewportHeight * 0.35, 260));
+  const active = sections.find((section) => section.getBoundingClientRect().top <= threshold);
+  const hash = "#" + (active?.id || "top");
+  const start = compactServices.matches ? .73 : .60;
+  const cardTransforms = serviceMotion.matches ? serviceCards.map(card => {
+    const rect = card.getBoundingClientRect();
+    const height = card.offsetHeight;
+    const visibleHeight = Math.min(viewportHeight, height);
+    const anchoredAtBottom = card.style.getPropertyValue("--service-scroll-origin") === "bottom";
+    const top = anchoredAtBottom ? rect.bottom - height : rect.top;
+    const entry = (viewportHeight - top) / visibleHeight;
+    const exit = (visibleHeight - (top + height)) / visibleHeight;
+    const departing = exit >= .32;
+    const fullSize = departing ? (1 - exit) / .68 : (entry - .20) / .70;
+    const progress = Math.max(0, Math.min(1, fullSize));
+    const eased = progress ** 2 * (3 - 2 * progress);
+    return { scale: start + (1 - start) * eased, origin: departing ? "bottom" : "top" };
+  }) : [];
+
   header.classList.toggle("is-scrolled", y > 8);
-  if (y <= header.offsetHeight || y <= lastY - 18) {
+  if (y <= headerHeight || y <= lastY - 18) {
     showHeader();
     revealedByMouse = false;
     lastY = y;
@@ -94,21 +120,33 @@ function updateNavigation() {
     tuckHeader();
     lastY = y;
   }
-  const threshold = Math.max(header.offsetHeight + 16, Math.min(window.innerHeight * 0.35, 260));
-  const active = sections.filter((section) => section.getBoundingClientRect().top <= threshold).pop();
-  const hash = "#" + (active?.id || "top");
-  links.forEach((link) => {
-    if (link.hash === hash) link.setAttribute("aria-current", "location");
-    else link.removeAttribute("aria-current");
+  if (hash !== currentHash) {
+    currentHash = hash;
+    links.forEach((link) => {
+      if (link.hash === hash) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+  cardTransforms.forEach(({ scale, origin }, index) => {
+    const style = serviceCards[index].style;
+    const value = scale.toFixed(4);
+    if (style.getPropertyValue("--service-scroll-scale") !== value) style.setProperty("--service-scroll-scale", value);
+    if (style.getPropertyValue("--service-scroll-origin") !== origin) style.setProperty("--service-scroll-origin", origin);
   });
   framePending = false;
 }
-window.addEventListener("scroll", () => {
+function scheduleNavigation() {
   if (!framePending) {
     framePending = true;
     requestAnimationFrame(updateNavigation);
   }
-}, { passive: true });
+}
+window.addEventListener("scroll", scheduleNavigation, { passive: true });
+window.addEventListener("resize", scheduleNavigation, { passive: true });
+if (serviceCards.length) {
+  serviceMotion.addEventListener("change", scheduleNavigation);
+  document.fonts?.ready.then(scheduleNavigation);
+}
 updateNavigation();
 
 // Two aligned faces keep the lettering legible on both sides of the moving edge.

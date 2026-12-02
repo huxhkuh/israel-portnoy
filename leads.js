@@ -60,18 +60,20 @@
         <a href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות וזכויות עיון, תיקון והסרה (בלשונית חדשה)</a>
       </p>
       <p data-lead-frame-status role="status">טוענים את טופס ההרשמה…</p>
-      <iframe title="הצטרפות לרשימת התפוצה של ישראל פורטנוי" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <button type="button" class="updates-retry" hidden>לטעון את הטופס מחדש</button>`;
+      <div class="lead-frame-wrap"><iframe title="הצטרפות לרשימת התפוצה של ישראל פורטנוי" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <button type="button" class="updates-retry" hidden>לטעון את הטופס מחדש</button>
+      <p class="signup-fallback" hidden>אם הטופס חסום, אפשר לשלוח <a href="mailto:ysrael305@gmail.com?subject=הצטרפות%20לרשימת%20התפוצה&amp;body=אני%20מבקש%2Fת%20לקבל%20מישראל%20פורטנוי%20תוכן%20ועדכונים%20בדוא״ל.">בקשת הצטרפות מפורשת במייל לישראל</a>.</p>`;
     const frame = shell.querySelector('iframe');
     const status = shell.querySelector('[data-lead-frame-status]');
     const retry = shell.querySelector('.updates-retry');
+    const fallback = shell.querySelector('.signup-fallback');
     const popup = Boolean(shell.closest('#updates-dialog'));
     const url = new URL(endpoint.href);
     url.search = '';
     url.searchParams.set('mode', 'updates');
     url.searchParams.set('source', 'updates');
     url.searchParams.set('embed', '1');
-    const context = { shell, frame, status, retry, popup, sender: null, nonce: null, loaded: false, initialized: false, failed: false, timer: null };
+    const context = { shell, frame, status, retry, fallback, popup, sender: null, nonce: null, loaded: false, initialized: false, failed: false, timer: null };
     context.initialize = () => {
       if (context.initialized && !context.failed) return;
       clearTimeout(context.timer);
@@ -85,7 +87,7 @@
       status.textContent = 'טוענים את טופס ההרשמה…';
       status.setAttribute('role', 'status');
       frame.hidden = false;
-      frame.classList.remove?.('lead-frame-ready');
+      frame.classList.remove('lead-frame-ready');
       shell.classList.remove('lead-frame-unavailable');
       shell.hidden = false;
       context.timer = setTimeout(() => {
@@ -94,6 +96,7 @@
         status.hidden = false;
         status.textContent = 'טופס ההרשמה לא נטען.';
         retry.hidden = false;
+        fallback.hidden = false;
         status.setAttribute('role', 'alert');
         shell.classList.add('lead-frame-unavailable');
         frame.hidden = true;
@@ -107,6 +110,8 @@
   const contexts = endpoint ? [...document.querySelectorAll('[data-updates-form]')].map(embed) : [];
   const popupContexts = contexts.filter(context => context.popup);
   const inlineContexts = contexts.filter(context => !context.popup);
+  const inlineFallback = document.querySelector('#newsletter-fallback');
+  if (inlineFallback && (inlineContexts.length || subscribed)) inlineFallback.hidden = true;
 
   function displaySubscription() {
     inlineContexts.forEach(context => {
@@ -115,6 +120,7 @@
       context.shell.classList.add('updates-subscribed');
       context.frame.hidden = true;
       context.retry.hidden = true;
+      context.fallback.hidden = true;
       context.status.textContent = successMessage;
       context.status.setAttribute('role', 'status');
       context.status.hidden = false;
@@ -123,6 +129,7 @@
   function completeSubscription() {
     subscribed = true;
     writeSession(subscribedKey);
+    document.dispatchEvent(new Event('israel:newsletter-subscribed'));
     displaySubscription();
     if (newsletter?.open) newsletter.close();
     if (notice) {
@@ -152,6 +159,7 @@
       clearTimeout(context.timer);
       context.frame.hidden = false;
       context.retry.hidden = true;
+      context.fallback.hidden = true;
       context.shell.classList.remove('lead-frame-unavailable');
       context.status.hidden = true;
       context.frame.classList.add('lead-frame-ready');
@@ -170,7 +178,7 @@
     const key = dialog === booklet ? bookletKey : newsletterKey;
     if (!dialog?.showModal || offered.has(key) || document.hidden || document.querySelector('dialog[open]')) return;
     if (dialog === newsletter && (subscribed || !endpoint)) return;
-    if (booklet && editing()) return;
+    if (booklet && (editing() || document.activeElement?.closest('#contact a'))) return;
     if (dialog === booklet) {
       const onward = booklet.querySelector('.updates-continue');
       onward.hidden = !destination;
@@ -215,7 +223,7 @@
         if (link.hasAttribute('download') && booklet.open) booklet.close();
         return;
       }
-      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+      if (!link || link.closest('#contact') || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
       if (link.origin === location.origin || !['http:', 'https:'].includes(link.protocol)) return;
       if (offered.has(bookletKey) || booklet.open) return;
       openBanner(booklet, link.href);
@@ -239,7 +247,19 @@
     document.addEventListener('touchcancel', () => { touchScroll = null; }, { passive: true });
   }
   if (subscribed) displaySubscription();
-  else inlineContexts.forEach(context => context.initialize());
+  else if (inlineContexts.length && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        if (!subscribed) inlineContexts.find(context => context.shell === target).initialize();
+      }
+    }, { rootMargin: '700px 0px' });
+    for (const { shell } of inlineContexts) {
+      shell.hidden = false;
+      observer.observe(shell);
+    }
+  } else inlineContexts.forEach(context => context.initialize());
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
     for (const key of [bookletKey, newsletterKey]) if (readSession(key)) offered.add(key);

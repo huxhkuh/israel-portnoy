@@ -147,7 +147,10 @@ function buildText() {
     if (page.number === 1) {
       section.classList.add('read-cover');
       const image = document.createElement('img');
+      image.sizes = '(max-width: 760px) min(140px, 37vw), 245px';
+      image.srcset = 'assets/responsive/booklet-220.webp 220w, assets/responsive/booklet-400.webp 400w, assets/responsive/booklet-640.webp 640w, assets/booklet.webp 1000w';
       image.src = 'assets/booklet.webp';
+      image.decoding = 'async';
       image.alt = 'כריכת החוברת להשקיע בנכס בלי לשקוע';
       image.width = 1000;
       image.height = 1416;

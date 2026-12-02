@@ -1,0 +1,39 @@
+.hero-map svg { color: #9a793e; fill: none; }
+.hero-map path { vector-effect: non-scaling-stroke; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: .62px; }
+.hero-map .hero-map-water { fill: #b78f4b; opacity: .12; }
+.hero-map .coast { color: #846332; opacity: .88; }
+.hero-map .coast path { stroke-width: 2.05px; }
+.hero-map .primary { opacity: .55; }
+.hero-map .primary path { stroke-width: 1.08px; }
+.hero-map .connector { opacity: .44; }
+.hero-map .local { opacity: .34; }
+.hero-map .contour { opacity: .06; }
+.hero-map .index { color: #6f6c48; opacity: .12; }
+.hero-map .index path { stroke-width: .98px; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .hero-map path { stroke-dasharray: 1 1; animation: trace-map var(--trace-time, 1.16s) cubic-bezier(.25,.35,.35,1) calc(var(--trace-start, 0ms) + var(--lag)) both; }
+  .hero-map .coast { --trace-time: 1.7s; }
+  .hero-map :is(.connector,.contour,.index) { --trace-start: 580ms; }
+  .hero-map .local { --trace-start: 1010ms; }
+  .hero-map .hero-map-water { animation: reveal-map-water 1.45s ease-out .4s both; }
+}
+@keyframes trace-map { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes reveal-map-water { from { opacity: 0; } }
+.hero-map { position:absolute; inset:0; z-index:0; pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent 30%,#000 47%,#000 60%,#0005 74%,transparent 91%); }
+.hero-map svg { position:absolute; display:block; left:31%; top:13%; width:49%; height:82%;
+  mask-image:radial-gradient(ellipse 51% 59% at 51% 47%,#000 37%,#000c 58%,transparent 98%); }
+.hero-map-credit { position:absolute; z-index:1; right:var(--edge); bottom:5px; margin:0;
+  color:#485149; background:#faf7ece8; border-radius:2px; padding-inline:3px; direction:ltr;
+  font:600 11px/1.25 var(--sans); }
+.hero-map-credit a { text-decoration:underline; text-underline-offset:2px; }
+@media (max-width:760px) {
+  .hero-map { z-index:-1; mask-image:linear-gradient(to bottom,transparent calc(var(--portrait-height) * .52),
+    #0008 calc(var(--portrait-height) * .65),#000 calc(var(--portrait-height) * .76),
+    #000 calc(var(--portrait-height) * .97),transparent calc(var(--portrait-height) + 32px)); }
+  .hero-map svg { left:26%; top:calc(var(--portrait-height) * .43); width:77%; height:calc(var(--portrait-height) * .86);
+    mask-image:radial-gradient(ellipse 52% 51% at 50% 51%,#000 36%,#000c 60%,transparent 98%); }
+  .hero-map .coast path { stroke-width:1.55px; }
+  .hero-map-credit { bottom:4px; }
+}
+@media (forced-colors:active) { .hero-map { display:none; } }

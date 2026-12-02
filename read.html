@@ -4,30 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#063f2e">
-  <title>קריאת החוברת — להשקיע בנכס בלי לשקוע</title>
-  <meta name="description" content="החוברת המלאה של ישראל פורטנוי: קריאת PDF רציפה או טקסט נוח המותאם למסך שלכם.">
+  <title>להשקיע בנכס בלי לשקוע | החוברת של ישראל פורטנוי</title>
+  <meta name="description" content="קראו את החוברת של ישראל פורטנוי על השקעה בנדל״ן, עם סיפורים מהשטח ותובנות מעשיות. אפשר לקרוא באתר, לחפש בחוברת או להוריד PDF.">
+  <link rel="canonical" href="https://huxhkuh.github.io/israel-portnoy/read.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:site_name" content="ישראל פורטנוי">
+  <meta property="og:title" content="להשקיע בנכס בלי לשקוע | החוברת של ישראל פורטנוי">
+  <meta property="og:description" content="קראו את החוברת של ישראל פורטנוי על השקעה בנדל״ן, עם סיפורים מהשטח ותובנות מעשיות. אפשר לקרוא באתר, לחפש בחוברת או להוריד PDF.">
+  <meta property="og:url" content="https://huxhkuh.github.io/israel-portnoy/read.html">
+  <meta property="og:image" content="https://huxhkuh.github.io/israel-portnoy/assets/share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ישראל פורטנוי — הנכס שלכם. זה השטח שלי">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="להשקיע בנכס בלי לשקוע | החוברת של ישראל פורטנוי">
+  <meta name="twitter:description" content="קראו את החוברת של ישראל פורטנוי על השקעה בנדל״ן, עם סיפורים מהשטח ותובנות מעשיות. אפשר לקרוא באתר, לחפש בחוברת או להוריד PDF.">
+  <meta name="twitter:image" content="https://huxhkuh.github.io/israel-portnoy/assets/share.jpg">
+  <meta name="twitter:image:alt" content="ישראל פורטנוי — הנכס שלכם. זה השטח שלי">
   <link rel="icon" href="assets/brand.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/body.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/vendor/pdfjs/web/pdf_viewer.css">
   <link rel="stylesheet" href="read.css?v=card-corners">
-  <link rel="stylesheet" href="newsletter.css?v=mail-invite">
+  <link rel="stylesheet" href="newsletter.css?v=signup-fallback">
   <link rel="stylesheet" href="text-reveal.css?v=scroll-ink">
+  <script src="analytics.js" defer></script>
   <script src="leads-config.js" defer></script>
-  <script src="leads.js?v=mail-invite" defer></script>
+  <script src="leads.js?v=signup-fallback" defer></script>
   <script src="text-reveal.js?v=card-sequence" defer></script>
-  <script type="module" src="read.mjs?v=3"></script>
+  <script type="module" src="read.mjs?v=responsive-cover"></script>
+  <noscript><style>.read-app,.read-skip {display:none}</style></noscript>
 </head>
 <body>
   <a class="read-skip" href="#reading-region">דילוג לחוברת</a>
   <div class="read-app">
     <header class="read-header">
-      <a class="read-home" href="index.html"><svg class="read-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="assets/icons.svg?v=design3#home"/></svg><span>לאתר של ישראל</span></a>
+      <a class="read-home" href="index.html" aria-label="לאתר של ישראל"><svg class="read-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="assets/icons.svg?v=design3#home"/></svg><span>לאתר של ישראל</span></a>
       <h1>להשקיע בנכס בלי לשקוע</h1>
-      <a class="read-download" href="assets/להשקיע_בנכס_בלי_לשקוע_לקריאה.pdf" download aria-label="הורדת החוברת כ־PDF"><span>הורדת PDF</span><svg class="read-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="assets/icons.svg?v=design3#download"/></svg></a>
+      <a class="read-download" href="assets/להשקיע_בנכס_בלי_לשקוע_לקריאה.pdf" download aria-label="הורדת PDF של החוברת"><span>הורדת PDF</span><svg class="read-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="assets/icons.svg?v=design3#download"/></svg></a>
     </header>
 
     <div class="read-toolbar" aria-label="אפשרויות קריאה">
-      <button id="read-contents-toggle" class="read-button contents-toggle" type="button" aria-controls="read-contents" aria-expanded="true"><svg class="read-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="assets/icons.svg?v=design3#contents"/></svg><span>פרקים</span></button>
+      <button id="read-contents-toggle" class="read-button contents-toggle" aria-label="פרקים" type="button" aria-controls="read-contents" aria-expanded="true"><svg class="read-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="assets/icons.svg?v=design3#contents"/></svg><span>פרקים</span></button>
       <div class="read-modes" role="group" aria-label="תצוגת החוברת">
         <button id="read-text-mode" class="read-mode" type="button" aria-pressed="false"><svg class="read-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="assets/icons.svg?v=design3#text"/></svg><span>קריאה נוחה</span></button>
         <button id="read-pdf-mode" class="read-mode" type="button" aria-pressed="false"><svg class="read-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="assets/icons.svg?v=design3#pdf"/></svg><span>תצוגת PDF</span></button>
@@ -41,7 +60,7 @@
           <button id="read-larger" class="read-button read-square" type="button" aria-label="הגדלת התצוגה" title="הגדלת התצוגה"><svg class="read-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="assets/icons.svg?v=design3#plus"/></svg></button>
           <button id="read-fit" class="read-button read-square" type="button" aria-label="התאמת ה־PDF לרוחב המסך" title="התאמה לרוחב"><svg class="read-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="assets/icons.svg?v=design3#fit"/></svg></button>
         </div>
-        <button id="read-share" class="read-button" type="button"><svg class="read-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="assets/icons.svg?v=design3#link"/></svg><span>העתקת קישור</span></button>
+        <button id="read-share" class="read-button" aria-label="העתקת קישור" type="button"><svg class="read-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="assets/icons.svg?v=design3#link"/></svg><span>העתקת קישור</span></button>
       </div>
     </div>
 
@@ -65,7 +84,7 @@
     </main>
 
     <footer class="read-footer">
-      <button id="read-previous" class="read-button read-step" type="button" aria-label="לעמוד הקודם">קודם</button>
+      <button id="read-previous" class="read-button read-step" type="button" aria-label="קודם, מעבר לעמוד הקודם">קודם</button>
       <form id="read-page-form" class="read-page-form"><label for="read-page">עמוד</label><input id="read-page" type="number" min="1" max="21" value="1" inputmode="numeric" autocomplete="off"><span>מתוך <b id="read-total">21</b></span><button class="read-page-go" type="submit" aria-label="מעבר לעמוד שנבחר">מעבר</button></form>
       <button id="read-next" class="read-button read-step" type="button" aria-label="לעמוד הבא">הבא</button>
       <p id="read-page-description" aria-live="polite"></p>
@@ -78,7 +97,7 @@
     <form method="dialog"><button class="updates-close" type="submit" aria-label="סגירה" autofocus>×</button></form>
     <div class="mail-invite-layout">
       <div class="mail-art" aria-hidden="true">
-        <div class="mail-envelope"><img class="mail-postcard" src="assets/carmel-style-house.webp" width="1536" height="1024" alt="" loading="lazy"></div>
+        <div class="mail-envelope"><img class="mail-postcard" src="assets/carmel-style-house.webp" srcset="assets/responsive/carmel-style-house-350.webp 350w, assets/responsive/carmel-style-house-700.webp 700w, assets/responsive/carmel-style-house-1050.webp 1050w, assets/carmel-style-house.webp 1536w" sizes="(max-width: 520px) 115px, 165px" width="1536" height="1024" alt="" loading="lazy"></div>
       </div>
       <div class="mail-copy">
         <h2 id="updates-title">לשלוח לכם את המכתב הבא?</h2>
@@ -88,6 +107,6 @@
     </div>
     <div id="reader-signup" class="subscription-form" data-updates-form hidden></div>
   </dialog>
-  <noscript><div class="read-noscript"><h1>להשקיע בנכס בלי לשקוע</h1><p>אפשר לקרוא את החוברת המלאה בקובץ ה־PDF.</p><a href="assets/להשקיע_בנכס_בלי_לשקוע_לקריאה.pdf">פתיחת החוברת</a> · <a href="index.html">חזרה לאתר</a></div></noscript>
+  <noscript><main class="read-noscript"><h1>להשקיע בנכס בלי לשקוע</h1><p>אפשר לקרוא את החוברת המלאה בקובץ ה־PDF.</p><a href="assets/להשקיע_בנכס_בלי_לשקוע_לקריאה.pdf">פתיחת החוברת</a> · <a href="index.html">חזרה לאתר</a></main></noscript>
 </body>
 </html>
