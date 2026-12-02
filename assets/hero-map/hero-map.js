@@ -1,7 +1,7 @@
 (() => {
   const map = document.querySelector('.hero-map');
   const credit = document.querySelector('.hero-map-credit');
-  const source = new URL('haifa.svg', document.currentScript.src);
+  const source = new URL('haifa.svg?v=water-fade', document.currentScript.src);
 
   fetch(source)
     .then(response => {
