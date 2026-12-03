@@ -89,7 +89,7 @@
       frame.hidden = false;
       frame.classList.remove('lead-frame-ready');
       shell.classList.remove('lead-frame-unavailable');
-      shell.hidden = false;
+      if (!popup) shell.hidden = false;
       context.timer = setTimeout(() => {
         if (context.loaded) return;
         context.failed = true;
@@ -186,6 +186,9 @@
     }
     try { dialog.showModal(); }
     catch { return; }
+    if (dialog === newsletter) {
+      popupContexts.forEach(context => context.initialize());
+    }
     rememberShown(key);
   }
   function offerOnExit() { openBanner(offered.has(bookletKey) ? newsletter : booklet); }
@@ -205,11 +208,16 @@
     document.addEventListener('booklet-reading-end', () => openBanner(newsletter));
     const join = newsletter.querySelector('.updates-join');
     join.addEventListener('click', () => {
-      popupContexts.forEach(context => context.initialize());
+      if (subscribed || !popupContexts.length) return;
+      popupContexts.forEach(context => {
+        context.initialize();
+        context.shell.hidden = false;
+      });
       join.setAttribute('aria-expanded', 'true');
-      const status = newsletter.querySelector('[data-lead-frame-status]');
-      status.tabIndex = -1;
-      status.focus();
+      const { shell, status } = popupContexts[0];
+      const focusTarget = status.hidden ? shell : status;
+      focusTarget.tabIndex = -1;
+      focusTarget.focus();
       join.hidden = true;
     });
   }
@@ -254,7 +262,7 @@
         observer.unobserve(target);
         if (!subscribed) inlineContexts.find(context => context.shell === target).initialize();
       }
-    }, { rootMargin: '700px 0px' });
+    }, { rootMargin: '1200px 0px' });
     for (const { shell } of inlineContexts) {
       shell.hidden = false;
       observer.observe(shell);
