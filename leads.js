@@ -61,19 +61,29 @@
       </p>
       <p data-lead-frame-status role="status">טוענים את טופס ההרשמה…</p>
       <div class="lead-frame-wrap"><iframe title="הצטרפות לרשימת התפוצה של ישראל פורטנוי" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <p class="signup-direct"><a target="_blank" rel="noopener">פתיחת טופס ההרשמה המאובטח בלשונית חדשה</a></p>
       <button type="button" class="updates-retry" hidden>לטעון את הטופס מחדש</button>
       <p class="signup-fallback" hidden>אם הטופס חסום, אפשר לשלוח <a href="mailto:ysrael305@gmail.com?subject=הצטרפות%20לרשימת%20התפוצה&amp;body=אני%20מבקש%2Fת%20לקבל%20מישראל%20פורטנוי%20תוכן%20ועדכונים%20בדוא״ל.">בקשת הצטרפות מפורשת במייל לישראל</a>.</p>`;
     const frame = shell.querySelector('iframe');
     const status = shell.querySelector('[data-lead-frame-status]');
     const retry = shell.querySelector('.updates-retry');
     const fallback = shell.querySelector('.signup-fallback');
+    const direct = shell.querySelector('.signup-direct');
     const popup = Boolean(shell.closest('#updates-dialog'));
     const url = new URL(endpoint.href);
     url.search = '';
     url.searchParams.set('mode', 'updates');
     url.searchParams.set('source', 'updates');
+    direct.querySelector('a').href = url.href;
     url.searchParams.set('embed', '1');
-    const context = { shell, frame, status, retry, fallback, popup, sender: null, nonce: null, loaded: false, initialized: false, failed: false, timer: null };
+    const standalone = location.protocol === 'http:' &&
+      ['israelportnoy.co.il', 'www.israelportnoy.co.il'].includes(location.hostname);
+    if (standalone) {
+      status.hidden = true;
+      frame.hidden = true;
+      fallback.hidden = false;
+    }
+    const context = { shell, frame, status, retry, fallback, direct, popup, sender: null, nonce: null, loaded: false, initialized: false, failed: false, timer: null };
     context.initialize = () => {
       if (context.initialized && !context.failed) return;
       clearTimeout(context.timer);
@@ -82,14 +92,15 @@
       context.loaded = false;
       context.sender = null;
       context.nonce = null;
+      if (!popup) shell.hidden = false;
+      if (standalone) return;
       retry.hidden = true;
+      direct.hidden = false;
       status.hidden = false;
       status.textContent = 'טוענים את טופס ההרשמה…';
       status.setAttribute('role', 'status');
       frame.hidden = false;
       frame.classList.remove('lead-frame-ready');
-      shell.classList.remove('lead-frame-unavailable');
-      if (!popup) shell.hidden = false;
       context.timer = setTimeout(() => {
         if (context.loaded) return;
         context.failed = true;
@@ -98,7 +109,6 @@
         retry.hidden = false;
         fallback.hidden = false;
         status.setAttribute('role', 'alert');
-        shell.classList.add('lead-frame-unavailable');
         frame.hidden = true;
       }, Math.min(60000, Math.max(5000, Number(config.loadTimeoutMs) || 25000)));
       frame.src = url.href;
@@ -121,6 +131,7 @@
       context.frame.hidden = true;
       context.retry.hidden = true;
       context.fallback.hidden = true;
+      context.direct.hidden = true;
       context.status.textContent = successMessage;
       context.status.setAttribute('role', 'status');
       context.status.hidden = false;
@@ -160,7 +171,7 @@
       context.frame.hidden = false;
       context.retry.hidden = true;
       context.fallback.hidden = true;
-      context.shell.classList.remove('lead-frame-unavailable');
+      context.direct.hidden = true;
       context.status.hidden = true;
       context.frame.classList.add('lead-frame-ready');
     }
