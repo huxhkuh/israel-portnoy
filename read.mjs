@@ -1,5 +1,4 @@
 const PDF_URL = 'assets/להשקיע_בנכס_בלי_לשקוע_לקריאה.pdf';
-const MANIFEST_URL = 'assets/booklet/manifest.json';
 const STORAGE_KEY = 'israel-portnoy-booklet-page-v1';
 const mobile = matchMedia('(max-width:760px)');
 const $ = selector => document.querySelector(selector);
@@ -12,7 +11,8 @@ const ui = {
   searchbar: $('#read-searchbar'), search: $('#read-search'), searchToggle: $('#read-search-toggle'), searchCount: $('#read-search-count'), searchPrevious: $('#read-search-previous'), searchNext: $('#read-search-next'),
   pageForm: $('#read-page-form'), page: $('#read-page'), total: $('#read-total'), previous: $('#read-previous'), next: $('#read-next'), progress: $('#read-progress'), description: $('#read-page-description'),
 };
-let manifest, manifestPromise, textReady = false, pdfRuntime, pdfPromise;
+const pages = [...ui.text.querySelectorAll('.read-text-page')];
+let pdfRuntime, pdfPromise;
 let currentPage = 1, mode = 'text', modeRequest = 0, textSize = 22;
 let searchTimer, toastTimer, matches = [], matchIndex = -1, lastQuery = '';
 let scrollScheduled = false, ignoreScrollUntil = 0;
@@ -22,7 +22,7 @@ function readSavedPage() {
   try { return clampPage(Number(localStorage.getItem(STORAGE_KEY)) || 1); } catch { return 1; }
 }
 function clampPage(value) {
-  return Math.min(manifest?.pageCount || 21, Math.max(1, Number.isFinite(Number(value)) ? Math.round(Number(value)) : 1));
+  return Math.min(pages.length, Math.max(1, Number.isFinite(Number(value)) ? Math.round(Number(value)) : 1));
 }
 function route() {
   const params = new URLSearchParams(location.hash.slice(1));
@@ -43,10 +43,10 @@ function setPageState(number) {
   ui.openPdf.href = `${PDF_URL}#page=${currentPage}`;
   ui.page.value = String(currentPage);
   ui.previous.disabled = currentPage === 1;
-  ui.next.disabled = currentPage === (manifest?.pageCount || 21);
+  ui.next.disabled = currentPage === (pages.length);
   ui.progress.value = currentPage;
-  ui.progress.setAttribute('aria-valuetext', `עמוד ${currentPage} מתוך ${manifest?.pageCount || 21}`);
-  ui.description.textContent = manifest?.pages[currentPage - 1]?.title || '';
+  ui.progress.setAttribute('aria-valuetext', `עמוד ${currentPage} מתוך ${pages.length}`);
+  ui.description.textContent = pages[currentPage - 1].getAttribute('aria-label').replace(/^[^:]+: /, '');
   const chapters = [...ui.toc.querySelectorAll('[data-read-page]')];
   const selected = chapters.filter(link => Number(link.dataset.readPage) <= currentPage).at(-1);
   chapters.forEach(link => {
@@ -86,27 +86,12 @@ function errorState(error) {
   ui.errorActions.hidden = false;
 }
 
-async function loadManifest(retry = false) {
-  if (manifest) return manifest;
-  if (!manifestPromise) manifestPromise = fetch(MANIFEST_URL, { cache: retry ? 'reload' : 'default' }).then(response => {
-    if (!response.ok) throw new Error('Manifest unavailable');
-    return response.json();
-  }).then(data => {
-    if (!data || data.pageCount !== 21 || !Array.isArray(data.pages) || data.pages.length !== 21) throw new Error('Invalid manifest');
-    if (!data.pages.every((page, index) => page.number === index + 1 && typeof page.text === 'string')) throw new Error('Invalid pages');
-    manifest = data;
-    ui.total.textContent = String(data.pageCount);
-    ui.page.max = String(data.pageCount);
-    ui.progress.max = data.pageCount;
-    buildContents();
-    return data;
-  }).catch(error => { manifestPromise = undefined; throw error; });
-  return manifestPromise;
-}
 function buildContents() {
   const fragment = document.createDocumentFragment();
-  manifest.chapters.forEach(chapter => {
-    if (!Number.isInteger(chapter.page) || chapter.page < 1 || chapter.page > 21) return;
+  pages.forEach(section => {
+    if (!section.dataset.chapter) return;
+    const chapter = { page: Number(section.dataset.page), title: section.dataset.chapter };
+    if (!Number.isInteger(chapter.page) || chapter.page < 1 || chapter.page > pages.length) return;
     const link = document.createElement('a');
     link.className = 'read-chapter';
     link.dataset.readPage = String(chapter.page);
@@ -130,67 +115,6 @@ function buildContents() {
   });
   ui.toc.replaceChildren(fragment);
 }
-function searchable(element, text) {
-  element.textContent = text;
-  textSources.set(element, text);
-  return element;
-}
-function buildText() {
-  if (textReady) return;
-  const fragment = document.createDocumentFragment();
-  manifest.pages.forEach(page => {
-    const section = document.createElement('section');
-    section.className = 'read-text-page';
-    section.id = `text-page-${page.number}`;
-    section.dataset.page = String(page.number);
-    section.setAttribute('aria-label', `עמוד ${page.number}: ${page.title}`);
-    if (page.number === 1) {
-      section.classList.add('read-cover');
-      const image = document.createElement('img');
-      image.sizes = '(max-width: 760px) min(140px, 37vw), 245px';
-      image.srcset = 'assets/responsive/booklet-220.webp 220w, assets/responsive/booklet-400.webp 400w, assets/responsive/booklet-640.webp 640w, assets/booklet.webp 1000w';
-      image.src = 'assets/booklet.webp';
-      image.decoding = 'async';
-      image.alt = 'כריכת החוברת להשקיע בנכס בלי לשקוע';
-      image.width = 1000;
-      image.height = 1416;
-      const copy = document.createElement('div');
-      copy.append(searchable(document.createElement('h2'), manifest.title), searchable(document.createElement('p'), 'ישראל פורטנוי'));
-      section.append(image, copy);
-    } else {
-      let contentParent = section;
-      if (page.number === 3 || page.number === 4) {
-        const details = document.createElement('details');
-        details.className = 'read-toc-page';
-        const summary = document.createElement('summary');
-        summary.className = 'read-toc-summary';
-        summary.textContent = page.title;
-        details.append(summary);
-        section.append(details);
-        contentParent = details;
-      } else contentParent.append(searchable(document.createElement('h2'), page.title));
-      const content = document.createElement('div');
-      content.className = 'read-text-content';
-      const paragraphs = page.text.split(/\n\s*\n/).map(text => text.trim()).filter(Boolean);
-      paragraphs.forEach((text, index) => {
-        // Chapter numbers and the repeated chapter heading are represented by the semantic page heading.
-        if (index < 2 && (/^0?[1-4]$/.test(text) || (text.startsWith('פרק ') && page.number !== 3 && page.number !== 4))) return;
-        if (index === 0 && text === page.title) return;
-        const p = searchable(document.createElement('p'), text);
-        content.append(p);
-      });
-      contentParent.append(content);
-      const pageLabel = document.createElement('span');
-      pageLabel.className = 'read-page-number';
-      pageLabel.textContent = `עמוד ${page.number}`;
-      section.append(pageLabel);
-    }
-    fragment.append(section);
-  });
-  ui.text.replaceChildren(fragment);
-  textReady = true;
-}
-
 async function loadPdf() {
   if (pdfRuntime?.ready) return pdfRuntime;
   if (pdfPromise) return pdfPromise;
@@ -251,7 +175,7 @@ async function loadPdf() {
   return pdfPromise;
 }
 
-async function setMode(nextMode, page = currentPage, retry = false) {
+async function setMode(nextMode, page = currentPage) {
   const request = ++modeRequest;
   const targetPage = clampPage(page);
   mode = nextMode === 'pdf' ? 'pdf' : 'text';
@@ -265,10 +189,7 @@ async function setMode(nextMode, page = currentPage, retry = false) {
   loading(mode === 'pdf' ? 'פותחים את תצוגת ה־PDF…' : 'פותחים את החוברת לקריאה…');
   closeSearch(false);
   try {
-    await loadManifest(retry);
-    if (request !== modeRequest) return;
     if (mode === 'text') {
-      buildText();
       ui.scale.textContent = `${textSize}px`;
       clearStatus();
       await new Promise(resolve => requestAnimationFrame(resolve));
@@ -301,7 +222,7 @@ function goToPage(number) {
 }
 function updateTextPage() {
   scrollScheduled = false;
-  if (mode !== 'text' || !textReady || performance.now() < ignoreScrollUntil) return;
+  if (mode !== 'text' || performance.now() < ignoreScrollUntil) return;
   const threshold = ui.textContainer.getBoundingClientRect().top + 115;
   let selected = 1;
   for (const section of ui.text.children) {
@@ -431,7 +352,7 @@ function closeSearch(focus = true) {
   ui.search.value = '';
   ui.searchCount.textContent = '';
   lastQuery = '';
-  if (textReady) clearTextSearch();
+  clearTextSearch();
   pdfRuntime?.eventBus.dispatch('findbarclose', { source: window });
   if (focus) ui.searchToggle.focus();
 }
@@ -449,7 +370,7 @@ ui.page.addEventListener('change', () => { if (ui.page.value.trim()) goToPage(ui
 ui.page.addEventListener('blur', () => { ui.page.value = String(currentPage); });
 ui.previous.addEventListener('click', () => goToPage(currentPage - 1));
 ui.next.addEventListener('click', () => goToPage(currentPage + 1));
-ui.retry.addEventListener('click', () => setMode(mode, currentPage, true));
+ui.retry.addEventListener('click', () => setMode(mode, currentPage));
 ui.fallbackText.addEventListener('click', () => setMode('text'));
 addEventListener('hashchange', () => {
   const next = route();
@@ -489,7 +410,12 @@ $('#read-copy-dialog').addEventListener('close', () => $('#read-share').focus())
 
 setContents(!mobile.matches);
 syncMobileTools();
+ui.total.textContent = String(pages.length);
+ui.page.max = String(pages.length);
+ui.progress.max = pages.length;
+ui.text.querySelectorAll('h2, p').forEach(element => textSources.set(element, element.textContent));
 const initial = route();
+buildContents();
 currentPage = initial.page;
 ui.page.value = String(currentPage);
 setMode(initial.mode, initial.page);

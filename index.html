@@ -28,6 +28,46 @@
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "WebSite",
+      "@id": "https://israelportnoy.co.il/#website",
+      "url": "https://israelportnoy.co.il/",
+      "name": "ישראל פורטנוי",
+      "inLanguage": "he",
+      "publisher": {
+        "@id": "https://israelportnoy.co.il/#business"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://israelportnoy.co.il/#webpage",
+      "url": "https://israelportnoy.co.il/",
+      "name": "ישראל פורטנוי | ניהול נכסים בחיפה ובקריות וליווי רכישה",
+      "inLanguage": "he",
+      "isPartOf": {
+        "@id": "https://israelportnoy.co.il/#website"
+      },
+      "mainEntity": {
+        "@id": "https://israelportnoy.co.il/#business"
+      },
+      "about": [
+        {
+          "@id": "https://israelportnoy.co.il/#person"
+        },
+        {
+          "@id": "https://israelportnoy.co.il/#management-title"
+        },
+        {
+          "@id": "https://israelportnoy.co.il/#consultation-title"
+        },
+        {
+          "@id": "https://israelportnoy.co.il/#guidance-title"
+        }
+      ],
+      "mentions": {
+        "@id": "https://israelportnoy.co.il/read.html#read-text"
+      }
+    },
+    {
       "@type": "Organization",
       "@id": "https://israelportnoy.co.il/#business",
       "name": "ישראל פורטנוי",
@@ -36,7 +76,23 @@
       "image": "https://israelportnoy.co.il/assets/share.jpg",
       "telephone": "+972548468822",
       "email": "ysrael305@gmail.com",
-      "areaServed": "חיפה והקריות"
+      "areaServed": "חיפה והקריות",
+      "description": "ישראל פורטנוי מנהל דירות באזור חיפה והקריות, מייעץ למשפחות בבדיקת כדאיות רכישת דירה ומלווה משקיעי נדל״ן משלב החיפוש ועד הרכישה."
+    },
+    {
+      "@type": "Person",
+      "@id": "https://israelportnoy.co.il/#person",
+      "name": "ישראל פורטנוי",
+      "url": "https://israelportnoy.co.il/#approach",
+      "image": "https://israelportnoy.co.il/assets/israel-smiling.webp",
+      "affiliation": {
+        "@id": "https://israelportnoy.co.il/#business"
+      },
+      "knowsAbout": [
+        "ניהול נכסים להשכרה",
+        "בדיקת כדאיות רכישת דירה",
+        "ליווי משקיעי נדל״ן"
+      ]
     },
     {
       "@type": "Service",
@@ -45,7 +101,14 @@
       "provider": {
         "@id": "https://israelportnoy.co.il/#business"
       },
-      "areaServed": "חיפה והקריות"
+      "areaServed": "חיפה והקריות",
+      "url": "https://israelportnoy.co.il/#management-title",
+      "serviceType": "ניהול נכסים להשכרה",
+      "description": "מציאת שוכרים, טיפול בפניות במהלך השכירות ובדיקת מצב הדירה בשטח.",
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "בעלי דירות להשכרה"
+      }
     },
     {
       "@type": "Service",
@@ -53,6 +116,13 @@
       "name": "ייעוץ ובדיקת כדאיות רכישת דירה",
       "provider": {
         "@id": "https://israelportnoy.co.il/#business"
+      },
+      "url": "https://israelportnoy.co.il/#consultation-title",
+      "serviceType": "בדיקת כדאיות רכישת דירה",
+      "description": "בחינת התקציב המשפחתי, ההחזר החודשי, שכר הדירה הצפוי ועלויות העסקה. הייעוץ זמין גם לרכישות מחוץ לחיפה ולקריות.",
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "משפחות המתלבטות לגבי רכישת דירה"
       }
     },
     {
@@ -62,7 +132,25 @@
       "provider": {
         "@id": "https://israelportnoy.co.il/#business"
       },
-      "areaServed": "חיפה והקריות"
+      "areaServed": "חיפה והקריות",
+      "url": "https://israelportnoy.co.il/#guidance-title",
+      "serviceType": "ליווי משקיעי נדל״ן",
+      "description": "בניית תקציב, איתור דירה להשקעה, ליווי הרכישה והשיפוץ לפי הצורך ומציאת שוכרים.",
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "משקיעי נדל״ן"
+      }
+    },
+    {
+      "@type": "Book",
+      "@id": "https://israelportnoy.co.il/read.html#read-text",
+      "name": "להשקיע בנכס בלי לשקוע",
+      "url": "https://israelportnoy.co.il/read.html",
+      "inLanguage": "he",
+      "author": {
+        "@id": "https://israelportnoy.co.il/#person"
+      },
+      "image": "https://israelportnoy.co.il/assets/booklet.webp"
     }
   ]
 }
